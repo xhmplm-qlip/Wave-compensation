@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## 项目命名
+
+- 项目对外名称统一使用 `Wave Compensation`，仓库名统一使用 `wave-compensation`。
+- 不要再使用 `Laser Compensation` 作为项目名、仓库名或新功能名称。
+- 现有 `analyze_laser_compensation*.py` 文件名暂作为兼容入口保留；除非进行专门的版本化迁移，不要仅为改名破坏已有运行命令。
+
 ## 项目背景
 
 本项目用于分析 1550 nm 调制光源经过 20 cm 延时干涉仪后的电拍频信号。输入数据为示波器采集的 CSV 波形文件。目标是批量提取瞬时拍频、反推出光源实际扫频曲线，并生成用于任意波形发生器的补偿调制电压波形。
@@ -33,7 +39,7 @@
 ## 推荐项目结构
 
 ```text
-laser_compensation_project/
+wave_compensation_project/
 │
 ├── data_raw/
 │   ├── 052501.csv

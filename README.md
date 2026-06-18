@@ -1,4 +1,4 @@
-# Laser Compensation Analysis
+# Wave Compensation Analysis
 
 本项目用于处理 1 MHz 调制光源经过 20 cm 延时干涉仪后的示波器拍频数据，并生成用于线性化扫频的补偿调制波形。
 
