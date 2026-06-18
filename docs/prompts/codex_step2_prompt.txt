@@ -1,0 +1,1 @@
+按刚才确认的方案写 analyze_laser_compensation.py，并创建或更新 requirements.txt。写完后用 data_raw/ 中一个 CSV 文件试运行，修复报错，最后说明运行命令和输出文件位置。

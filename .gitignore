@@ -1,0 +1,29 @@
+# Python 缓存和本地虚拟环境
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# 本地工具和绘图库缓存
+.matplotlib-cache/
+.vscode/
+.idea/
+
+# 本地配置与临时文件
+.env
+.env.*
+*.log
+*.tmp
+~$*
+
+# 原始示波器数据：仅在本地保存，不纳入普通 Git 仓库
+data_raw/
+data/raw/
+
+# 分析结果：保留目录说明，其余结果由脚本重新生成
+output/*
+!output/README.md
+
