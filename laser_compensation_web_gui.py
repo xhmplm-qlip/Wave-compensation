@@ -203,6 +203,7 @@ INDEX_HTML = r"""<!doctype html>
       margin-top: 10px;
       word-break: break-all;
     }
+    .hidden { display: none; }
     .right {
       display: grid;
       grid-template-rows: 290px minmax(0, 1fr);
@@ -297,39 +298,102 @@ INDEX_HTML = r"""<!doctype html>
       </div>
       <div class="field"><label>调制频率 Hz</label><input id="modFreq" value="5e6"></div>
       <div class="field">
+        <label>频率识别</label>
+        <select id="autoDetectModFreq"><option value="true" selected>自动识别</option><option value="false">使用手填值</option></select>
+      </div>
+      <div class="field">
         <label>窗口模式</label>
-        <select id="windowMode"><option value="auto" selected>自动检测</option><option value="theoretical">理论窗口</option><option value="manual">手动窗口</option></select>
+        <select id="windowMode"><option value="theoretical">理论窗口</option><option value="auto" selected>自动检测</option><option value="manual">手动窗口</option></select>
       </div>
       <div class="field"><label>周期索引</label><input id="cycleIndex" value="0"></div>
       <div class="field"><label>保护时间 s</label><input id="guardTime" value="10e-9"></div>
       <div class="field"><label>手动起点 s</label><input id="manualWindowStart" placeholder="仅手动窗口使用"></div>
       <div class="field"><label>手动终点 s</label><input id="manualWindowEnd" placeholder="仅手动窗口使用"></div>
 
-      <div class="group-title">滤波与 STFT</div>
-      <div class="field"><label>带通下限 Hz</label><input id="bandpassLow" value="30e6"></div>
-      <div class="field"><label>带通上限 Hz</label><input id="bandpassHigh" value="1.2e9"></div>
-      <div class="field"><label>STFT 窗长</label><input id="stftNperseg" value="1024"></div>
-      <div class="field"><label>STFT 重叠</label><input id="stftNoverlap" value="896"></div>
-      <div class="field"><label>STFT NFFT</label><input id="stftNfft" value="16384"></div>
-      <div class="field"><label>动态范围 dB</label><input id="stftDynamicRangeDb" value="32"></div>
-      <div class="field"><label>脊线平滑点</label><input id="stftRidgeSmoothBins" value="9"></div>
+      <div class="group-title">自动滤波与 STFT</div>
+      <div class="field">
+        <label>时频分析方式</label>
+        <select id="stftMode">
+          <option value="auto" selected>自动，推荐</option>
+          <option value="manual">手动高级</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>图像质量</label>
+        <select id="stftQuality">
+          <option value="fast">快速</option>
+          <option value="standard" selected>标准</option>
+          <option value="fine">精细</option>
+        </select>
+      </div>
+      <div class="field"><label>频率显示上限 Hz</label><input id="frequencyDisplayMax" value="1e9"></div>
+      <div class="field">
+        <label>高级参数</label>
+        <select id="advancedStftToggle"><option value="collapsed" selected>收起</option><option value="expanded">展开</option></select>
+      </div>
+      <div id="advancedStftFields" class="hidden">
+        <div class="field"><label>带通下限 Hz</label><input id="bandpassLow" value="30e6"></div>
+        <div class="field"><label>带通上限 Hz</label><input id="bandpassHigh" value="180e6"></div>
+        <div class="field"><label>STFT 窗长</label><input id="stftNperseg" value="1024"></div>
+        <div class="field"><label>STFT 重叠</label><input id="stftNoverlap" value="896"></div>
+        <div class="field"><label>STFT NFFT</label><input id="stftNfft" value="16384"></div>
+        <div class="field"><label>动态范围 dB</label><input id="stftDynamicRangeDb" value="55"></div>
+        <div class="field"><label>脊线平滑点</label><input id="stftRidgeSmoothBins" value="9"></div>
+      </div>
 
       <div class="group-title">补偿输出</div>
       <div class="field"><label>目标拍频 Hz</label><input id="targetBeat" placeholder="留空自动取中位数"></div>
-      <div class="field"><label>归一化高电平 V</label><input id="highLevel" value="1.90"></div>
-      <div class="field"><label>归一化低电平 V</label><input id="lowLevel" value="0.730"></div>
-      <div class="field"><label>目标带宽 nm</label><input id="targetBandwidthNm" value="0.4"></div>
-      <div class="field"><label>实测带宽 nm</label><input id="measuredBandwidthNm" placeholder="实验后填写"></div>
-      <div class="field"><label>补偿次数</label><input id="compensationIteration" placeholder="留空按文件夹名推断"></div>
-      <div class="field"><label>AWG high V</label><input id="awgHighLevel" placeholder="信号源实际高电平"></div>
-      <div class="field"><label>AWG low V</label><input id="awgLowLevel" placeholder="信号源实际低电平"></div>
-      <div class="field"><label>AWG Vpp V</label><input id="awgVpp" placeholder="可选"></div>
-      <div class="field"><label>AWG offset V</label><input id="awgOffset" placeholder="可选"></div>
       <div class="field"><label>AWG 点数</label><input id="numAwgPoints" value="16384"></div>
       <div class="field"><label>试运行文件数</label><input id="maxFiles" placeholder="留空处理全部"></div>
       <div class="field">
         <label>图像输出</label>
         <select id="skipFigures"><option value="false">生成图像</option><option value="true">跳过图像</option></select>
+      </div>
+
+      <div class="group-title">多轮补偿优化</div>
+      <div class="field">
+        <label>优化方式</label>
+        <select id="compensationStrategy">
+          <option value="auto" selected>自动优化，推荐</option>
+          <option value="manual">手动高级</option>
+        </select>
+      </div>
+      <div class="field"><label>最大补偿轮数</label><input id="maxIterations" value="5"></div>
+      <div class="field">
+        <label>输出方式</label>
+        <select id="compensationOutputMode">
+          <option value="best" selected>只导出最佳</option>
+          <option value="all">导出全部过程</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>高级参数</label>
+        <select id="advancedCompensationToggle"><option value="collapsed" selected>收起</option><option value="expanded">展开</option></select>
+      </div>
+      <div id="advancedCompensationFields">
+        <div class="field">
+          <label>补偿模式</label>
+          <select id="compensationMode">
+            <option value="auto" selected>auto</option>
+            <option value="time-domain">time-domain</option>
+            <option value="frequency-domain">frequency-domain</option>
+            <option value="hybrid">hybrid</option>
+          </select>
+        </div>
+        <div class="field"><label>初始 alpha</label><input id="alphaInitial" value="0.6"></div>
+        <div class="field"><label>第几轮后衰减</label><input id="alphaDecayAfter" value="3"></div>
+        <div class="field"><label>alpha 衰减系数</label><input id="alphaDecayFactor" value="0.5"></div>
+        <div class="field"><label>最小改善比例</label><input id="minImprovement" value="0.01"></div>
+        <div class="field"><label>平台耐心轮数</label><input id="patience" value="2"></div>
+        <div class="field"><label>单轮限幅比例</label><input id="maxCorrectionRatio" value="0.2"></div>
+        <div class="field"><label>残差平滑窗口</label><input id="residualSmoothingWindow" value="5"></div>
+        <div class="field"><label>频域正则 lambda</label><input id="regularizationLambda" value="1e-3"></div>
+        <div class="field"><label>最大补偿频率 Hz</label><input id="maxCompFreq" value="1e9"></div>
+        <div class="field"><label>hybrid 分界 Hz</label><input id="hybridSplitFreq" value="100e6"></div>
+        <div class="field">
+          <label>自动回退最佳</label>
+          <select id="rollbackToBest"><option value="true" selected>true</option><option value="false">false</option></select>
+        </div>
       </div>
 
       <div class="actions">
@@ -370,6 +434,7 @@ INDEX_HTML = r"""<!doctype html>
           <button onclick="showCategory('raw')">原始 STFT</button>
           <button onclick="showCategory('tf')">时频对照</button>
           <button onclick="showCategory('summary')">汇总图</button>
+          <button onclick="showCategory('compensation')">补偿迭代</button>
         </div>
         <div class="results">
           <div id="figureList"></div>
@@ -388,8 +453,10 @@ function byId(id) { return document.getElementById(id); }
 function init() {
   byId("inputDir").value = defaults.input_dir;
   byId("outputDir").value = defaults.output_dir;
+  updateAdvancedStftVisibility();
+  updateAdvancedCompensationVisibility();
   updateCommandPreview();
-  for (const id of ["inputDir","outputDir","mode","modFreq","windowMode","cycleIndex","guardTime","manualWindowStart","manualWindowEnd","bandpassLow","bandpassHigh","stftNperseg","stftNoverlap","stftNfft","stftDynamicRangeDb","stftRidgeSmoothBins","targetBeat","highLevel","lowLevel","targetBandwidthNm","measuredBandwidthNm","compensationIteration","awgHighLevel","awgLowLevel","awgVpp","awgOffset","numAwgPoints","maxFiles","skipFigures"]) {
+  for (const id of ["inputDir","outputDir","mode","modFreq","autoDetectModFreq","windowMode","cycleIndex","guardTime","manualWindowStart","manualWindowEnd","stftMode","stftQuality","frequencyDisplayMax","advancedStftToggle","bandpassLow","bandpassHigh","stftNperseg","stftNoverlap","stftNfft","stftDynamicRangeDb","stftRidgeSmoothBins","targetBeat","numAwgPoints","maxFiles","skipFigures","compensationStrategy","maxIterations","compensationOutputMode","advancedCompensationToggle","compensationMode","alphaInitial","alphaDecayAfter","alphaDecayFactor","minImprovement","patience","maxCorrectionRatio","residualSmoothingWindow","regularizationLambda","maxCompFreq","hybridSplitFreq","rollbackToBest"]) {
     byId(id).addEventListener("input", updateCommandPreview);
     byId(id).addEventListener("change", updateCommandPreview);
   }
@@ -397,17 +464,39 @@ function init() {
   refreshResults();
 }
 
+function updateAdvancedStftVisibility() {
+  const mode = byId("stftMode").value;
+  const expanded = byId("advancedStftToggle").value === "expanded";
+  byId("advancedStftFields").classList.toggle("hidden", mode !== "manual" && !expanded);
+}
+
+function updateAdvancedCompensationVisibility() {
+  const strategy = byId("compensationStrategy").value;
+  const expanded = byId("advancedCompensationToggle").value === "expanded";
+  byId("advancedCompensationFields").classList.toggle("hidden", strategy !== "manual" && !expanded);
+  if (strategy === "auto") byId("compensationMode").value = "auto";
+}
+
 function collectConfig() {
+  const strategy = byId("compensationStrategy").value;
+  const exportBestOnly = byId("compensationOutputMode").value === "best";
+  const stftMode = byId("stftMode").value;
+  const stftAdvancedExpanded = byId("advancedStftToggle").value === "expanded";
   return {
     input_dir: byId("inputDir").value,
     output_dir: byId("outputDir").value,
     mode: byId("mode").value,
     mod_freq: byId("modFreq").value,
+    auto_detect_mod_freq: byId("autoDetectModFreq").value === "true",
     window_mode: byId("windowMode").value,
     cycle_index: byId("cycleIndex").value,
     guard_time_s: byId("guardTime").value,
     manual_window_start_s: byId("manualWindowStart").value.trim(),
     manual_window_end_s: byId("manualWindowEnd").value.trim(),
+    stft_auto: stftMode === "auto",
+    stft_quality: byId("stftQuality").value,
+    frequency_display_max: byId("frequencyDisplayMax").value,
+    show_stft_advanced: stftAdvancedExpanded,
     bandpass_low: byId("bandpassLow").value,
     bandpass_high: byId("bandpassHigh").value,
     stft_nperseg: byId("stftNperseg").value,
@@ -416,38 +505,54 @@ function collectConfig() {
     stft_dynamic_range_db: byId("stftDynamicRangeDb").value,
     stft_ridge_smooth_bins: byId("stftRidgeSmoothBins").value,
     target_beat_freq: byId("targetBeat").value.trim(),
-    high_level: byId("highLevel").value,
-    low_level: byId("lowLevel").value,
-    target_bandwidth_nm: byId("targetBandwidthNm").value,
-    measured_bandwidth_nm: byId("measuredBandwidthNm").value.trim(),
-    compensation_iteration: byId("compensationIteration").value.trim(),
-    awg_high_level: byId("awgHighLevel").value.trim(),
-    awg_low_level: byId("awgLowLevel").value.trim(),
-    awg_vpp: byId("awgVpp").value.trim(),
-    awg_offset: byId("awgOffset").value.trim(),
     num_awg_points: byId("numAwgPoints").value,
     max_files: byId("maxFiles").value.trim(),
     skip_figures: byId("skipFigures").value === "true",
+    compensation_strategy: strategy,
+    advanced_compensation_expanded: byId("advancedCompensationToggle").value === "expanded",
+    compensation_mode: strategy === "auto" ? "auto" : byId("compensationMode").value,
+    max_iterations: byId("maxIterations").value,
+    alpha_initial: byId("alphaInitial").value,
+    alpha_decay_after: byId("alphaDecayAfter").value,
+    alpha_decay_factor: byId("alphaDecayFactor").value,
+    min_improvement: byId("minImprovement").value,
+    patience: byId("patience").value,
+    max_correction_ratio: byId("maxCorrectionRatio").value,
+    residual_smoothing_window: byId("residualSmoothingWindow").value,
+    regularization_lambda: byId("regularizationLambda").value,
+    max_comp_freq: byId("maxCompFreq").value,
+    hybrid_split_freq: byId("hybridSplitFreq").value,
+    rollback_to_best: strategy === "auto" ? true : byId("rollbackToBest").value === "true",
+    export_best_only: exportBestOnly,
   };
 }
 
 function commandParts(cfg) {
   let parts = ["python", "analyze_laser_compensation.py", "--input", cfg.input_dir, "--output", cfg.output_dir, "--mode", cfg.mode];
   parts.push("--mod-freq", cfg.mod_freq, "--window-mode", cfg.window_mode);
+  parts.push(cfg.auto_detect_mod_freq ? "--auto-detect-mod-freq" : "--no-auto-detect-mod-freq");
   parts.push("--cycle-index", cfg.cycle_index, "--guard-time-s", cfg.guard_time_s);
   if (cfg.manual_window_start_s) parts.push("--manual-window-start-s", cfg.manual_window_start_s);
   if (cfg.manual_window_end_s) parts.push("--manual-window-end-s", cfg.manual_window_end_s);
-  parts.push("--bandpass-low", cfg.bandpass_low, "--bandpass-high", cfg.bandpass_high);
-  parts.push("--stft-nperseg", cfg.stft_nperseg, "--stft-noverlap", cfg.stft_noverlap, "--stft-nfft", cfg.stft_nfft);
-  parts.push("--stft-dynamic-range-db", cfg.stft_dynamic_range_db, "--stft-ridge-smooth-bins", cfg.stft_ridge_smooth_bins);
-  parts.push("--high-level", cfg.high_level, "--low-level", cfg.low_level, "--target-bandwidth-nm", cfg.target_bandwidth_nm);
-  if (cfg.measured_bandwidth_nm) parts.push("--measured-bandwidth-nm", cfg.measured_bandwidth_nm);
-  if (cfg.compensation_iteration) parts.push("--compensation-iteration", cfg.compensation_iteration);
-  if (cfg.awg_high_level) parts.push("--awg-high-level", cfg.awg_high_level);
-  if (cfg.awg_low_level) parts.push("--awg-low-level", cfg.awg_low_level);
-  if (cfg.awg_vpp) parts.push("--awg-vpp", cfg.awg_vpp);
-  if (cfg.awg_offset) parts.push("--awg-offset", cfg.awg_offset);
+  parts.push(cfg.stft_auto ? "--stft-auto" : "--no-stft-auto");
+  parts.push("--stft-quality", cfg.stft_quality, "--frequency-display-max", cfg.frequency_display_max);
+  if (!cfg.stft_auto) {
+    parts.push("--bandpass-low", cfg.bandpass_low, "--bandpass-high", cfg.bandpass_high);
+    parts.push("--stft-nperseg", cfg.stft_nperseg, "--stft-noverlap", cfg.stft_noverlap, "--stft-nfft", cfg.stft_nfft);
+    parts.push("--stft-dynamic-range-db", cfg.stft_dynamic_range_db, "--stft-ridge-smooth-bins", cfg.stft_ridge_smooth_bins);
+  }
   parts.push("--num-awg-points", cfg.num_awg_points);
+  parts.push("--compensation-mode", cfg.compensation_mode);
+  parts.push("--max-iterations", cfg.max_iterations);
+  if (cfg.compensation_strategy === "manual" || cfg.advanced_compensation_expanded) {
+    parts.push("--alpha-initial", cfg.alpha_initial);
+    parts.push("--alpha-decay-after", cfg.alpha_decay_after, "--alpha-decay-factor", cfg.alpha_decay_factor);
+    parts.push("--min-improvement", cfg.min_improvement, "--patience", cfg.patience);
+    parts.push("--max-correction-ratio", cfg.max_correction_ratio, "--residual-smoothing-window", cfg.residual_smoothing_window);
+    parts.push("--regularization-lambda", cfg.regularization_lambda, "--max-comp-freq", cfg.max_comp_freq, "--hybrid-split-freq", cfg.hybrid_split_freq);
+  }
+  parts.push(cfg.rollback_to_best ? "--rollback-to-best" : "--no-rollback-to-best");
+  parts.push(cfg.export_best_only ? "--export-best-only" : "--no-export-best-only");
   if (cfg.target_beat_freq) parts.push("--target-beat-freq", cfg.target_beat_freq);
   if (cfg.max_files) parts.push("--max-files", cfg.max_files);
   if (cfg.skip_figures) parts.push("--skip-figures");
@@ -455,6 +560,8 @@ function commandParts(cfg) {
 }
 
 function updateCommandPreview() {
+  updateAdvancedStftVisibility();
+  updateAdvancedCompensationVisibility();
   const parts = commandParts(collectConfig());
   byId("commandPreview").textContent = parts.map(p => String(p).includes(" ") ? `"${p}"` : p).join(" ");
 }
@@ -525,6 +632,7 @@ function figureMatches(item) {
     if (activeCategory === "raw") return item.name.includes("raw_waveform_stft");
     if (activeCategory === "tf") return item.name.includes("time_frequency_reference");
     if (activeCategory === "summary") return item.relative_path.includes("figures_summary");
+    if (activeCategory === "compensation") return item.name.includes("compensation_");
     return true;
 }
 
@@ -607,6 +715,16 @@ def send_text(handler: BaseHTTPRequestHandler, text: str, content_type: str = "t
     handler.wfile.write(data)
 
 
+def bool_config(value: Any, default: bool = False) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.strip().lower() in {"1", "true", "yes", "on"}
+    return bool(value)
+
+
 def build_analysis_command(config: dict[str, Any]) -> list[str]:
     command = [
         sys.executable,
@@ -625,47 +743,76 @@ def build_analysis_command(config: dict[str, Any]) -> list[str]:
         config["cycle_index"],
         "--guard-time-s",
         config["guard_time_s"],
-        "--bandpass-low",
-        config["bandpass_low"],
-        "--bandpass-high",
-        config["bandpass_high"],
-        "--stft-nperseg",
-        config["stft_nperseg"],
-        "--stft-noverlap",
-        config["stft_noverlap"],
-        "--stft-nfft",
-        config["stft_nfft"],
-        "--stft-dynamic-range-db",
-        config["stft_dynamic_range_db"],
-        "--stft-ridge-smooth-bins",
-        config["stft_ridge_smooth_bins"],
-        "--high-level",
-        config["high_level"],
-        "--low-level",
-        config["low_level"],
-        "--target-bandwidth-nm",
-        config["target_bandwidth_nm"],
         "--num-awg-points",
         config["num_awg_points"],
+        "--compensation-mode",
+        config.get("compensation_mode", "auto"),
+        "--max-iterations",
+        config.get("max_iterations", "5"),
     ]
+    stft_auto = bool_config(config.get("stft_auto"), True)
+    command.append("--stft-auto" if stft_auto else "--no-stft-auto")
+    command.extend(
+        [
+            "--stft-quality",
+            str(config.get("stft_quality", "standard")),
+            "--frequency-display-max",
+            str(config.get("frequency_display_max", "1e9")),
+        ]
+    )
+    if not stft_auto:
+        command.extend(
+            [
+                "--bandpass-low",
+                config.get("bandpass_low", "30e6"),
+                "--bandpass-high",
+                config.get("bandpass_high", "180e6"),
+                "--stft-nperseg",
+                config.get("stft_nperseg", "1024"),
+                "--stft-noverlap",
+                config.get("stft_noverlap", "896"),
+                "--stft-nfft",
+                config.get("stft_nfft", "16384"),
+                "--stft-dynamic-range-db",
+                config.get("stft_dynamic_range_db", "55"),
+                "--stft-ridge-smooth-bins",
+                config.get("stft_ridge_smooth_bins", "9"),
+            ]
+        )
+    if config.get("compensation_strategy") == "manual" or config.get("advanced_compensation_expanded"):
+        command.extend(
+            [
+                "--alpha-initial",
+                config.get("alpha_initial", "0.6"),
+                "--alpha-decay-after",
+                config.get("alpha_decay_after", "3"),
+                "--alpha-decay-factor",
+                config.get("alpha_decay_factor", "0.5"),
+                "--min-improvement",
+                config.get("min_improvement", "0.01"),
+                "--patience",
+                config.get("patience", "2"),
+                "--max-correction-ratio",
+                config.get("max_correction_ratio", "0.2"),
+                "--residual-smoothing-window",
+                config.get("residual_smoothing_window", "5"),
+                "--regularization-lambda",
+                config.get("regularization_lambda", "1e-3"),
+                "--max-comp-freq",
+                config.get("max_comp_freq", "1e9"),
+                "--hybrid-split-freq",
+                config.get("hybrid_split_freq", "100e6"),
+            ]
+        )
+    command.append("--auto-detect-mod-freq" if config.get("auto_detect_mod_freq", True) else "--no-auto-detect-mod-freq")
+    command.append("--rollback-to-best" if config.get("rollback_to_best", True) else "--no-rollback-to-best")
+    command.append("--export-best-only" if config.get("export_best_only", True) else "--no-export-best-only")
     if config.get("manual_window_start_s"):
         command.extend(["--manual-window-start-s", config["manual_window_start_s"]])
     if config.get("manual_window_end_s"):
         command.extend(["--manual-window-end-s", config["manual_window_end_s"]])
     if config.get("target_beat_freq"):
         command.extend(["--target-beat-freq", config["target_beat_freq"]])
-    if config.get("measured_bandwidth_nm"):
-        command.extend(["--measured-bandwidth-nm", config["measured_bandwidth_nm"]])
-    if config.get("compensation_iteration"):
-        command.extend(["--compensation-iteration", config["compensation_iteration"]])
-    if config.get("awg_high_level"):
-        command.extend(["--awg-high-level", config["awg_high_level"]])
-    if config.get("awg_low_level"):
-        command.extend(["--awg-low-level", config["awg_low_level"]])
-    if config.get("awg_vpp"):
-        command.extend(["--awg-vpp", config["awg_vpp"]])
-    if config.get("awg_offset"):
-        command.extend(["--awg-offset", config["awg_offset"]])
     if config.get("max_files"):
         command.extend(["--max-files", config["max_files"]])
     if config.get("skip_figures"):
@@ -674,48 +821,60 @@ def build_analysis_command(config: dict[str, Any]) -> list[str]:
 
 
 def validate_run_config(config: dict[str, Any]) -> tuple[bool, str]:
-    input_dir = Path(config.get("input_dir", ""))
+    input_path = Path(config.get("input_dir", ""))
     if not ANALYSIS_SCRIPT.exists():
         return False, f"未找到分析脚本：{ANALYSIS_SCRIPT}"
-    if not input_dir.exists():
-        return False, f"输入目录不存在：{input_dir}"
-    has_direct_csv = bool(list(input_dir.glob("*.csv")))
-    has_subdir_csv = any(path.is_dir() and bool(list(path.glob("*.csv"))) for path in input_dir.iterdir())
-    if not has_direct_csv and not has_subdir_csv:
-        return False, f"输入目录或一级子目录中没有 CSV 文件：{input_dir}"
+    if not input_path.exists():
+        return False, f"输入路径不存在：{input_path}"
+    if input_path.is_file():
+        if input_path.suffix.lower() != ".csv":
+            return False, f"输入文件不是 CSV：{input_path}"
+    elif not list(input_path.glob("*.csv")) and not any(
+        child.is_dir() and list(child.glob("*.csv")) for child in input_path.iterdir()
+    ):
+        return False, f"输入目录或其一级子目录中没有 CSV 文件：{input_path}"
     try:
         float(config.get("mod_freq", "5e6"))
         int(config.get("cycle_index", "0"))
         float(config.get("guard_time_s", "10e-9"))
-        float(config.get("bandpass_low", "30e6"))
-        float(config.get("bandpass_high", "1.2e9"))
-        int(config.get("stft_nperseg", "1024"))
-        int(config.get("stft_noverlap", "896"))
-        int(config.get("stft_nfft", "16384"))
-        float(config.get("stft_dynamic_range_db", "32"))
-        int(config.get("stft_ridge_smooth_bins", "9"))
-        float(config.get("high_level", "1.90"))
-        float(config.get("low_level", "0.730"))
-        float(config.get("target_bandwidth_nm", "0.4"))
+        frequency_display_max = float(config.get("frequency_display_max", "1e9"))
+        if frequency_display_max <= 0:
+            return False, "frequency_display_max must be > 0"
+        stft_auto = bool_config(config.get("stft_auto"), True)
+        if not stft_auto:
+            bandpass_low = float(config.get("bandpass_low", "30e6"))
+            bandpass_high = float(config.get("bandpass_high", "180e6"))
+            stft_nperseg = int(config.get("stft_nperseg", "1024"))
+            stft_noverlap = int(config.get("stft_noverlap", "896"))
+            stft_nfft = int(config.get("stft_nfft", "16384"))
+            float(config.get("stft_dynamic_range_db", "55"))
+            stft_ridge_smooth_bins = int(config.get("stft_ridge_smooth_bins", "9"))
+            if bandpass_low <= 0 or bandpass_high <= bandpass_low:
+                return False, "bandpass_high must be greater than bandpass_low"
+            if stft_nperseg <= 0 or stft_noverlap < 0 or stft_noverlap >= stft_nperseg:
+                return False, "stft_noverlap must be >= 0 and < stft_nperseg"
+            if stft_nfft < stft_nperseg:
+                return False, "stft_nfft must be >= stft_nperseg"
+            if stft_ridge_smooth_bins <= 0:
+                return False, "stft_ridge_smooth_bins must be > 0"
         int(config.get("num_awg_points", "16384"))
+        int(config.get("max_iterations", "5"))
+        float(config.get("alpha_initial", "0.6"))
+        int(config.get("alpha_decay_after", "3"))
+        float(config.get("alpha_decay_factor", "0.5"))
+        float(config.get("min_improvement", "0.01"))
+        int(config.get("patience", "2"))
+        float(config.get("max_correction_ratio", "0.2"))
+        int(config.get("residual_smoothing_window", "5"))
+        float(config.get("regularization_lambda", "1e-3"))
+        float(config.get("max_comp_freq", "1e9"))
+        float(config.get("hybrid_split_freq", "100e6"))
         if config.get("manual_window_start_s"):
             float(config["manual_window_start_s"])
         if config.get("manual_window_end_s"):
             float(config["manual_window_end_s"])
         if config.get("target_beat_freq"):
             float(config["target_beat_freq"])
-        if config.get("measured_bandwidth_nm"):
-            float(config["measured_bandwidth_nm"])
-        if config.get("compensation_iteration"):
-            int(float(config["compensation_iteration"]))
-        if config.get("awg_high_level"):
-            float(config["awg_high_level"])
-        if config.get("awg_low_level"):
-            float(config["awg_low_level"])
-        if config.get("awg_vpp"):
-            float(config["awg_vpp"])
-        if config.get("awg_offset"):
-            float(config["awg_offset"])
         if config.get("max_files"):
             int(float(config["max_files"]))
     except ValueError as exc:
@@ -724,6 +883,24 @@ def validate_run_config(config: dict[str, Any]) -> tuple[bool, str]:
         not config.get("manual_window_start_s") or not config.get("manual_window_end_s")
     ):
         return False, "手动窗口模式需要填写手动起点和手动终点"
+    if config.get("compensation_strategy", "auto") not in {"auto", "manual"}:
+        return False, "compensation_strategy must be auto or manual"
+    if config.get("stft_quality", "standard") not in {"fast", "standard", "fine"}:
+        return False, "stft_quality must be fast, standard, or fine"
+    if config.get("compensation_mode", "auto") not in {"auto", "time-domain", "frequency-domain", "hybrid"}:
+        return False, "compensation_mode must be auto, time-domain, frequency-domain, or hybrid"
+    if int(config.get("max_iterations", "5")) < 0:
+        return False, "max_iterations must be >= 0"
+    if float(config.get("alpha_initial", "0.6")) <= 0:
+        return False, "alpha_initial must be > 0"
+    if float(config.get("alpha_decay_factor", "0.5")) <= 0:
+        return False, "alpha_decay_factor must be > 0"
+    if float(config.get("max_correction_ratio", "0.2")) < 0:
+        return False, "max_correction_ratio must be >= 0"
+    if float(config.get("regularization_lambda", "1e-3")) <= 0:
+        return False, "regularization_lambda must be > 0"
+    if float(config.get("max_comp_freq", "1e9")) <= 0:
+        return False, "max_comp_freq must be > 0"
     return True, ""
 
 
